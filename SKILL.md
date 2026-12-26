@@ -15,10 +15,10 @@ description: 为同一成年主角拍多场景写真、复用参考光影或衔�
 
 ## 生成镜头清单
 
-从技能目录运行 scripts/direct.py，需要 Python 3 和 Node.js 22+。脚本内部在临时目录写入两份配置，调用随附上游 ve.mjs 的 --chi-in 分支。它只导出文字，不上传图片、不登录 Muse。不要移除 --chi-in 或直接运行上游的联网分支。
+从技能目录运行 scripts/direct.py，需要 Python 3.9+ 和 Node.js 22+。脚本内部在临时目录写入两份配置，调用随附上游 ve.mjs 的 --chi-in 分支。它只导出文字，不上传图片、不登录 Muse。不要移除 --chi-in 或直接运行上游的联网分支。
 
 1. 参照 [人物配置示例](references/subject.example.json)，在工作区另写 JSON。person 是角色描述，hair 写当前发型，keep 仅写需要延续的配饰和细节，ratio 写画幅。不要把示例的性别、发型和眼镜套给新人物。无特殊要求可省略配置。
-2. 用 --list 查看镜头。A1 至 E8 取自上游。rain、fish、snow、crown、stairs、turn、moon 分别为雨夜电车、江南鱼灯、雪里白狐、凤冠、桃花长阶背影、回眸、金月飞天。--example car 和 --example cinema 单独调用，包含实拍时用的构图与光线。
+2. 用 --list 查看镜头。A1 至 E8 取自上游。rain、fish、snow、crown、stairs、turn、moon 分别为雨夜电车、江南鱼灯、雪里白狐、凤冠、桃花长阶背影、回眸、金月飞天。--example car 和 --example cinema 单独调用，包含试拍时用的构图与光线。
 3. 新主题不用改库。先写明主角在做什么、看哪里、道具如何影响光线、镜头远近和留白，再把整段作为一个 --scene 参数。多幕重复传入 --scene。--style 和 --lighting 作用于整组，若各幕差异大则分开调用。不要将用户输入直接拼接成 shell 命令，应使用参数数组或正确引用。
 4. 检查 JSON 的 refs 和 prompt。原场景中的特定年代、服装及姿势仍可能与新要求冲突，检查并按用户要求改写，保留实际最终输入。--trace 可对照上游原文，出图只用 prompt。
 
@@ -30,7 +30,7 @@ python3 scripts/direct.py --scene "清晨窗边修理旧相机" --scene "黄昏�
 python3 scripts/direct.py crown turn --light --trace
 ~~~
 
-没有 Node 时可用 python3 scripts/plan.py 导出第一版中文模板，需手动替换其中角色特征。明确告知采用的路径。无需代码也可以按 [模板](PROMPTS.md) 或用户给的题材设计镜头。
+没有 Node 时可用 python3 scripts/plan.py 导出第一版中文模板，需手动替换其中角色特征。明确告知采用的路径。也可直接按 [九幕选片的实际提示词](PROMPTS.md) 或用户给的题材设计镜头。
 
 ## 附图和出图
 

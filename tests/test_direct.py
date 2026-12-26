@@ -108,3 +108,13 @@ class DirectTests(unittest.TestCase):
         self.assertNotIn('镜腿', shots['car']['prompt'])
         self.assertNotIn('镜腿', shots['cinema']['prompt'])
         self.assertEqual(run('--series','snow').returncode, 2)
+
+    def test_article_prompts(self):
+        shots = self.plan('--series', '--light', '--profile', EXAMPLE)
+        published = (ROOT / 'PROMPTS.md').read_text(encoding='utf-8')
+        actual = re.findall(r'~~~text\n(.*?)\n~~~', published, flags=re.S)
+        # The editor retained the original backlit portrait from the first shoot.
+        first = json.loads((ROOT / 'references/scenes.json').read_text(encoding='utf-8'))
+        expected = [first['crown']['prompt'] if k == 'crown' else s['prompt']
+                    for k, s in shots.items()]
+        self.assertEqual(actual, expected)

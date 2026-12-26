@@ -39,7 +39,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(run_plan('unknown-scene').returncode, 2)
 
     def test_prompts_match(self):
-        prompts = (ROOT / 'PROMPTS.md').read_text(encoding='utf-8')
+        prompts = (ROOT / 'references/first-edition.md').read_text(encoding='utf-8')
         scenes = json.loads((ROOT / 'references/scenes.json').read_text(encoding='utf-8'))
         for shot in scenes.values():
             self.assertIn(shot['prompt'], prompts)
