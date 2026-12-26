@@ -1,8 +1,27 @@
 # 白域写真 · baiyu-portraits
 
-一张正脸照，六场戏。用同一位成年主角，拍雨夜车窗、江南鱼灯、雪里白狐、凤冠逆光、桃花长阶和金月飞天。
+这个测试版把 [原写真项目](UPSTREAM.md) 的人物配置、40 个场景和提示词生成器接入了白域写真。第一版六幕和自定义场景也能使用同一套人物配置。真正出图仍需助手或其他支持参考图的图像工具。
 
-**[直接复制中文提示词](PROMPTS.md)**　·　[下载 ZIP](https://github.com/xinbs/baiyu-portraits/archive/refs/heads/main.zip)　·　[查看 Skill 规则](SKILL.md)
+**本版请从测试包解压安装。** GitHub 默认分支仍是第一版。已有旧版时可先解压至独立目录，让助手在本次对话中读取其中的 SKILL.md，避免同名安装冲突。
+
+### 对助手说
+
+> 读这个目录的 SKILL.md。以我附的正脸为唯一人物，先用原项目 A2 拍一张雨夜车窗，再拍江南鱼灯，最后自己设计一幕旧影院。前两幕保留原来的发型和眼镜，旧影院用手绘质感。分开出图，列出每幕用的参考图。
+
+### 用命令导出
+
+在技能目录中使用 Python 3.9+ 和 Node.js 22+，无需安装第三方包。默认不读取示例人物。为复现原文试拍，在以下命令后加 --profile references/subject.example.json。换人时把示例复制到自己的工作区，修改 person、hair、keep、ratio，再传入实际文件路径。
+
+~~~bash
+python3 scripts/direct.py --list
+python3 scripts/direct.py --example car
+python3 scripts/direct.py --example cinema
+python3 scripts/direct.py A2 fish snow
+python3 scripts/direct.py crown turn --light --trace
+python3 scripts/direct.py --scene "竹林听雨" --scene "山上看云" --style "中国水墨" --lighting "雨后侧逆光" --ratio 4:5 --json
+~~~
+
+--example car 给原 A2 加入车灯、眼神及构图要求。--example cinema 是临时场景实测的复现入口。--scene 可重复使用，不要求预先写入库。--style 替换组风格，--lighting 增加布光指令。画幅、场景和造型词仍需检查是否冲突。--trace 可以查看原生成器的输入与输出。复现提示词不保证复现像素。
 
 ## 先试一张，无需安装
 
@@ -12,49 +31,13 @@
 
 本项目提供场景、提示词和参考图顺序。实际出图需要你自己的图像生成工具。请先确认服务如何处理人像，不要把照片提交到 GitHub 仓库或公开 Issue。
 
-## 安装到本地助手
+## 本地安装
 
-按平时用的助手选一项即可。下面的终端命令适用于已安装 Git 的 macOS 或 Linux。
-
-### Codex
-
-可以直接在 Codex 对话框发这句话，仓库根目录就是 Skill。
-
-~~~text
-用 $skill-installer 从 GitHub 仓库 xinbs/baiyu-portraits 安装 Skill。路径为 .，安装名为 baiyu-portraits。
-~~~
-
-也可以在终端手动安装，二选一即可。
-
-~~~bash
-git clone https://github.com/xinbs/baiyu-portraits.git ~/.agents/skills/baiyu-portraits
-~~~
-
-打开新对话，附上正脸照，输入下面这句。如果暂时找不到 Skill，重启 Codex 再试。
-
-~~~text
-用 $baiyu-portraits 给这张照片拍雨夜车窗、江南鱼灯、雪里白狐三幕。前两幕留眼镜，第三幕摘掉。每一幕都重新附原照，分开出图。
-~~~
-
-### Claude Code
-
-~~~bash
-git clone https://github.com/xinbs/baiyu-portraits.git ~/.claude/skills/baiyu-portraits
-~~~
-
-在本地 Claude Code 对话中输入下面这句。没有接入生图工具时，先拿提示词即可。
-
-~~~text
-/baiyu-portraits 写一组桃花长阶的中文提示词，先背影，再回眸。逐张列出参考图顺序。
-~~~
-
-### 不用 Git
-
-解压 ZIP，把含有 `SKILL.md` 的文件夹重命名为 `baiyu-portraits`，放入用户主目录下的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）。Windows 的用户主目录是 `%USERPROFILE%`。检查文件夹下能直接看到 `SKILL.md`，避免多套一层目录。已有同名安装时先检查旧版及自己的改动。
+解压后把直接含 SKILL.md 的 baiyu-portraits 目录放入用户主目录下的 .agents/skills/（Codex）或 .claude/skills/（Claude Code）。已有同名安装时不要覆盖本地改动。重新打开对话，在 Codex 用 $baiyu-portraits，在 Claude Code 用 /baiyu-portraits 指定技能。
 
 安装位置可查 [Codex 文档](https://developers.openai.com/codex/skills/) 和 [Claude Code 文档](https://code.claude.com/docs/en/skills)。
 
-## 选场景和参考图
+## 中文六幕和参考图
 
 | 场景 | 脚本参数 | 依次附图 |
 | --- | --- | --- |
@@ -67,7 +50,7 @@ git clone https://github.com/xinbs/baiyu-portraits.git ~/.claude/skills/baiyu-po
 
 六个场景共七个镜头。凤冠还有一个单图备选，见提示词末尾。只有一张正脸时，清单默认选单图版。选 `turn` 会自动列出 `stairs`，有满意的背影可直接复用。
 
-## 用 Python 离线导出
+## 兼容第一版的纯 Python 离线导出
 
 在仓库根目录运行。脚本只用 Python 3 标准库，不读照片、不联网。使用 Windows 时可把 `python3` 换成 `py -3`。
 
@@ -87,7 +70,3 @@ python3 scripts/plan.py turn --json
 ## 拍完怎样检查
 
 先对照眉眼、鼻尖和下颌，再看服装、道具、视线和光从哪里来。背影只适合检查构图和衣着。侧脸、重妆、插画风格都可能改变面部细节，连续镜头中的建筑位置也可能移动。相同输入不保证生成相同的脸。
-
-## 来历
-
-白域实验室参考了 [hungphamwp/bo-anh-dien-anh-ai](https://github.com/hungphamwp/bo-anh-dien-anh-ai) 将人物和场景分开管理的思路。中文提示词、附图规则和清单脚本由本项目另写，不依赖 Muse 或上游项目。仓库不含人物照片和样片。

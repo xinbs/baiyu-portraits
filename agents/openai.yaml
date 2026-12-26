@@ -1,4 +1,4 @@
 interface:
   display_name: "白域写真"
-  short_description: "让同一位主角走进不同场景，安排造型、布光和连续镜头，导出中文提示词"
+  short_description: "让同一位主角走进不同场景，安排造型、布光和连续镜头，导出镜头清单"
   default_prompt: "用 $baiyu-portraits 将这张正脸照分别拍成雨夜车窗、江南鱼灯和桃花长阶三幕写真。"
