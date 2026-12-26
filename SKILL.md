@@ -7,6 +7,12 @@ description: 为同一成年主角拍多场景写真、复用参考光影或衔�
 
 只使用有权使用的成年人物素材。由你理解照片和创作需求，脚本不看图。先区分「谁是主角」「什么要保留」「哪一幕允许改妆造」。人物年龄和身份以用户提供的设定为准，缺省用 adult subject，不根据脸猜测。照片和角色文件留在用户工作区，不写入共享 Skill 仓库。
 
+## 九幕联拍
+
+用户要整组时用 --series 导出十个镜头。依次是桃花长阶背影、红伞回眸、竹海听雨、江南鱼灯、莲舟萤火、雪里白狐、雨夜车窗、旧影院、金月飞天、凤冠逆光。单选可用 turn、bamboo、lotus、car、cinema 等代号。未指定整组时按需求点场景即可。
+
+桃花长阶先拍背影。确认大殿在左上、红伞在右、右手持伞、红绫向左，再把合格的背影附在正脸之后拍回眸。已选的背影若位置相反，按实际成片调整回眸提示，不能机械照搬预设。前后对照伞柄方向、绣花、发饰和殿宇，发现错位则只修改回眸镜头。
+
 ## 生成镜头清单
 
 从技能目录运行 scripts/direct.py，需要 Python 3 和 Node.js 22+。脚本内部在临时目录写入两份配置，调用随附上游 ve.mjs 的 --chi-in 分支。它只导出文字，不上传图片、不登录 Muse。不要移除 --chi-in 或直接运行上游的联网分支。
@@ -17,6 +23,8 @@ description: 为同一成年主角拍多场景写真、复用参考光影或衔�
 4. 检查 JSON 的 refs 和 prompt。原场景中的特定年代、服装及姿势仍可能与新要求冲突，检查并按用户要求改写，保留实际最终输入。--trace 可对照上游原文，出图只用 prompt。
 
 ~~~bash
+python3 scripts/direct.py --series --json
+python3 scripts/direct.py turn bamboo lotus --json
 python3 scripts/direct.py A2 fish --profile /path/to/person.json --json
 python3 scripts/direct.py --scene "清晨窗边修理旧相机" --scene "黄昏在码头等船" --style "淡彩插画" --json
 python3 scripts/direct.py crown turn --light --trace

@@ -88,3 +88,23 @@ class DirectTests(unittest.TestCase):
         self.assertIn('横幅', wide)
         self.assertNotRegex(wide, '她|竖幅')
         self.assertIn('红围巾', self.plan('--example', 'car')['A2']['prompt'])
+
+    def test_series(self):
+        shots = self.plan('--series', '--light', '--profile', EXAMPLE)
+        self.assertEqual(list(shots), ['stairs', 'turn', 'bamboo', 'fish', 'lotus', 'snow',
+                                      'car', 'cinema', 'moon', 'crown'])
+        self.assertEqual(shots['turn']['refs'], ['人像', 'stairs'])
+        for k in ['stairs', 'turn']:
+            for detail in ['左上', '右手', '蝴蝶结', '桃花']:
+                self.assertIn(detail, shots[k]['prompt'])
+        self.assertNotIn('切角无框', shots['bamboo']['prompt'])
+        self.assertIn('切角无框', shots['lotus']['prompt'])
+        self.assertIn('保留切角无框眼镜', shots['cinema']['prompt'])
+        self.assertEqual(self.plan('turn')['turn']['refs'], ['人像', 'stairs'])
+
+    def test_series_defaults(self):
+        shots = self.plan('--series')
+        self.assertIn('crown-solo', shots)
+        self.assertNotIn('镜腿', shots['car']['prompt'])
+        self.assertNotIn('镜腿', shots['cinema']['prompt'])
+        self.assertEqual(run('--series','snow').returncode, 2)

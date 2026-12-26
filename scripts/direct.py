@@ -70,8 +70,9 @@ def compile_shot(key, spec, who, args, folder):
         role += '末图是同一个人的脸部裁切，仅供五官细节。'
     style = args.style or spec['style']
     shot = spec['scene']
-    if args.lighting:
-        shot += ' 光线以此要求为准。' + args.lighting
+    lighting = args.lighting or spec.get('lighting')
+    if lighting:
+        shot += ' 光线以此要求为准。' + lighting
     if not spec.get('restyle'):
         shot += ' ' + who['keep']
     shot = shot.strip()
@@ -110,7 +111,7 @@ def compile_shot(key, spec, who, args, folder):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('shots', nargs='*', help='rain fish snow moon crown stairs turn 或 A1…E8')
+    p.add_argument('shots', nargs='*', help='stairs turn bamboo fish lotus snow car cinema moon crown rain 或 A1…E8')
     p.add_argument('--profile', help='人物 JSON 文件')
     p.add_argument('--example', choices=['car', 'cinema'], help='加载实测构图和光线，可覆盖人物配置')
     p.add_argument('--ratio', help='覆盖人物画幅')
@@ -119,29 +120,39 @@ def main():
     p.add_argument('--lighting', help='补充整组光线要求')
     p.add_argument('--light', action='store_true', help='凤冠有额外光影样片')
     p.add_argument('--crop', action='store_true', help='已备好同一人的额外脸部特写，放在最后')
+    p.add_argument('--series', action='store_true', help='一次导出九幕十镜，含撑伞背影和回眸')
     p.add_argument('--list', action='store_true', help='查看镜头代号')
     p.add_argument('--trace', action='store_true', help='在 JSON 中附上游原始输出')
     p.add_argument('--json', action='store_true')
     args = p.parse_args()
     db = catalog()
+    try:
+        who = profile(args.profile, args.ratio)
+    except (ValueError, OSError) as e:
+        p.error(str(e))
+    width, height = map(int, who['ratio'].split(':'))
+    fields = dict(subject='她' if who['person'] == 'adult woman' else '主角',
+                  orientation='竖幅' if width < height else '横幅' if width > height else '方幅')
+    examples = read(ROOT / 'references/examples.json')
+    db['car'] = dict(db['A2'], title='雨夜车窗', lighting=examples['car']['lighting'])
+    cinema = examples['cinema']
+    db['cinema'] = dict(title='旧影院', style=cinema['style'], art=True,
+                        scene=cinema['scene'][0].format(**fields), lighting=cinema['lighting'].format(**fields))
+    if '眼镜' not in who['keep'] and 'glasses' not in who['keep'].lower():
+        for key in ('car', 'cinema'):
+            db[key]['lighting'] = db[key]['lighting'].replace('眼镜不能遮瞳孔。','眼部无遮挡。').replace('无框眼镜的金属镜腿','脸侧轮廓').replace('近侧镜腿','近侧脸颊')
     if args.list:
         for k, spec in db.items():
             print(k, spec['title'], spec['scene'][:72])
         return
     try:
-        who = profile(args.profile, args.ratio)
-        if args.example:
-            if args.shots or args.scene:
-                p.error('--example 单独使用，或搭配 --profile、--style、--lighting、--ratio')
-            preset = read(ROOT / 'references/examples.json')[args.example]
-            width, height = map(int, who['ratio'].split(':'))
-            fields = dict(subject='她' if who['person'] == 'adult woman' else '主角',
-                          orientation='竖幅' if width < height else '横幅' if width > height else '方幅')
-            args.shots = preset.get('shots', [])
-            args.scene = [x.format(**fields) for x in preset.get('scene', [])]
-            args.lighting = args.lighting or preset['lighting'].format(**fields)
-            args.style = args.style or preset.get('style')
+        if (args.series or args.example) and (args.shots or args.scene or (args.series and args.example)):
+            p.error('--series、--example 与单独点场景三种用法任选一种')
         selected = list(args.shots)
+        if args.example:
+            selected = [args.example]
+        if args.series:
+            selected = ['stairs','turn','bamboo','fish','lotus','snow','car','cinema','moon','crown']
         for index, scene in enumerate(args.scene, 1):
             if not scene.strip():
                 p.error('场景不能为空')
@@ -161,6 +172,9 @@ def main():
             order[k] = db[k]
         with tempfile.TemporaryDirectory() as d:
             plan = {k: compile_shot(k, v, who, args, Path(d)) for k, v in order.items()}
+        if args.example:
+            alias = 'A2' if args.example == 'car' else 'custom'
+            plan = {alias: plan[args.example]}
     except FileNotFoundError as e:
         p.error('需要 Node.js 22+。也可用 plan.py 读取旧版模板。' if e.filename == 'node' else str(e))
     except (ValueError, OSError, subprocess.SubprocessError) as e:
