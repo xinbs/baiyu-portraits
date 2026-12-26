@@ -1,0 +1,19 @@
+# Local portraits and generated media
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[wW][eE][bB][pP]
+*.[gG][iI][fF]
+*.[hH][eE][iI][cC]
+*.avif
+*.mp4
+*.mov
+*.zip
+photos/
+outputs/
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
