@@ -84,4 +84,7 @@ class DirectTests(unittest.TestCase):
         self.assertIn('旧影院', c)
         self.assertNotIn('chin-length', c)
         self.assertNotIn('切角无框', c)
+        wide = self.plan('--example', 'cinema', '--ratio', '16:9')['custom']['prompt']
+        self.assertIn('横幅', wide)
+        self.assertNotRegex(wide, '她|竖幅')
         self.assertIn('红围巾', self.plan('--example', 'car')['A2']['prompt'])

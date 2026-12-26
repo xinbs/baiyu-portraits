@@ -129,15 +129,18 @@ def main():
             print(k, spec['title'], spec['scene'][:72])
         return
     try:
+        who = profile(args.profile, args.ratio)
         if args.example:
             if args.shots or args.scene:
                 p.error('--example 单独使用，或搭配 --profile、--style、--lighting、--ratio')
             preset = read(ROOT / 'references/examples.json')[args.example]
+            width, height = map(int, who['ratio'].split(':'))
+            fields = dict(subject='她' if who['person'] == 'adult woman' else '主角',
+                          orientation='竖幅' if width < height else '横幅' if width > height else '方幅')
             args.shots = preset.get('shots', [])
-            args.scene = preset.get('scene', [])
-            args.lighting = args.lighting or preset['lighting']
+            args.scene = [x.format(**fields) for x in preset.get('scene', [])]
+            args.lighting = args.lighting or preset['lighting'].format(**fields)
             args.style = args.style or preset.get('style')
-        who = profile(args.profile, args.ratio)
         selected = list(args.shots)
         for index, scene in enumerate(args.scene, 1):
             if not scene.strip():
